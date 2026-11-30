@@ -6,7 +6,7 @@
 classDiagram
 
     class Jeu{
-        -grille : Grille
+        -grille : Grille*
         -regle : unique_ptr~Regle~
         -mode : unique_ptr~Mode~
         -nb_iteration : int
@@ -30,7 +30,7 @@ classDiagram
     class Grille{
         -nb_lignes : int
         -nb_colonnes : int 
-        -matrice : vector~vector~Cellule~~
+        -matrice : vector~vector~Cellule*~~
 
         Grille()
         Grille(int nb_lignes, int nb_colonnes, vector~vector~Cellule~~ matrice)
@@ -57,7 +57,7 @@ classDiagram
         +Cellule(Etat* etat)
         +getEtat() Etat*
         +setEtat(Etat* etat) void
-        +estVivante() bool
+        +estVivante() bool=0
     }
 
     class Vivant {
@@ -72,7 +72,7 @@ classDiagram
 
     class Etat{
         <<Abstract>>
-        +estVivant() bool*
+        +estVivant() bool*=0
     }
 
     class Fichier{
