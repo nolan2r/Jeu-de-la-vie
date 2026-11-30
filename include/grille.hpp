@@ -1,0 +1,37 @@
+#ifndef GRILLE.HPP
+#define GRILLE.HPP
+#include <vector>
+
+#include "cellule.hpp"
+#include "regle.hpp"
+
+class Grille{
+    private:
+    int nb_lignes;
+    int nb_colonnes;
+    std::vector<std::vector<Cellule>> matrice;
+
+    public :
+    //Constructeurs
+    Grille();
+    Grille(int nv_nb_lignes, int nv_nb_colonnes, std::vector<std::vector<Cellule>> nv_matrice);
+    Grille(const Grille& autre);
+    ~Grille(); //Destructeur
+
+    //Getters
+    int getNblignes();
+    int getNbcolonnes();
+    std::vector<std::vector<Cellule>> getMatrice();
+    Cellule getCellule( int ligne, int colonne);
+
+    //Setters
+    void setNlignes(int nv_ligne);
+    void setNcolonnes(int nv_colonne);
+    void setMatrice(std::vector<std::vector<Cellule>> nv_matrice);
+    void setEtatCellule(int nv_ligne, int nv_colonne, Etat* nv_etat);
+
+    int compterVoisinsVivants(int ligne, int colonne);
+    Grille calculerSuivante(Regle regle);
+    bool Comparaison(Grille autre);
+};
+#endif
