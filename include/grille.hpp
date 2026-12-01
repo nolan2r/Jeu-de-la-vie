@@ -1,5 +1,5 @@
-#ifndef GRILLE.HPP
-#define GRILLE.HPP
+#ifndef GRILLE_HPP
+#define GRILLE_HPP
 #include <vector>
 
 #include "cellule.hpp"
@@ -14,7 +14,7 @@ class Grille{
     public :
     //Constructeurs
     Grille();
-    Grille(int nv_nb_lignes, int nv_nb_colonnes, std::vector<std::vector<Cellule>> nv_matrice);
+    Grille(int nv_nb_lignes, int nv_nb_colonnes, std::vector<std::vector<Cellule*>> nv_matrice);
     Grille(const Grille& autre);
     ~Grille(); //Destructeur
 

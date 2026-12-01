@@ -1,10 +1,10 @@
-#ifndef CELLULE__HPP
+#ifndef CELLULE_HPP
 #define CELLULE_HPP
 
 class Etat{
     //Abstract
     public:
-    virtual bool estVivant();
+    virtual bool estVivant()=0;
 };
 
 class Vivant : public Etat {

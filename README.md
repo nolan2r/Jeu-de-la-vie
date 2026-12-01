@@ -6,9 +6,9 @@
 classDiagram
 
     class Jeu{
-        -grille : Grille*
-        -regle : unique_ptr~Regle~
-        -mode : unique_ptr~Mode~
+        -grille : Grille#42;
+        -regle : Regle#42;
+        -mode : Mode#42;
         -nb_iteration : int
         
         Jeu()
@@ -72,7 +72,7 @@ classDiagram
 
     class Etat{
         <<Abstract>>
-        +estVivant() bool*=0
+        +estVivant() bool=0
     }
 
     class Fichier{
