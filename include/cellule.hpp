@@ -4,19 +4,24 @@
 class Etat{
     //Abstract
     public:
-    virtual bool estVivant()=0;
+        ~Etat()= default;   
+        virtual bool estVivant() const =0;
 };
 
 class Vivant : public Etat {
     public:
-    bool estVivant();
-    Vivant* instance();
+        bool estVivant() const override;
+        static Vivant* instance();
+    private:
+        Vivant()=default;
 };
 
 class Mort : public Etat {
     public:
-    bool estVivant();
-    Mort* instance();
+        bool estVivant() const override;
+        static Mort* instance();
+    private : 
+        Mort()=default;
 };
 
 class Cellule {
@@ -30,7 +35,7 @@ class Cellule {
     ~Cellule();
 
    
-    Etat getEtat(); //Getter
+    Etat* getEtat() const; //Getter
     void setEtat(Etat* nv_etat); //Setter
 
     bool estVivante();
