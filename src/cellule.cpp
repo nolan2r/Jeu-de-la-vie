@@ -2,17 +2,26 @@
 #include <string>
 #include "include/cellule.hpp"
 
-Cellule :: Cellule() {}
+bool Vivant::estVivant() const{return true;}
+bool Mort::estVivant() const{return false;}
 
-Cellule :: Cellule(Etat* nv_etat) {
-    Etat* etat = nv_etat;
+Vivant* Vivant::instance() {
+    static Vivant unique;
+    return &unique;
 }
+
+Mort* Mort::instance() {
+    static Mort unique;
+    return &unique;
+}
+
+Cellule :: Cellule() : etat(Mort::instance()) {}
+
+Cellule :: Cellule(Etat* nv_etat) {Etat* etat = nv_etat;}
 
 Cellule :: ~Cellule(){}
 
-Etat* Cellule::getEtat() const{
-    return etat;
-}
+Etat* Cellule::getEtat() const{return etat;}
 
 void Cellule::setEtat(Etat* nv_etat){
     etat = nv_etat;
