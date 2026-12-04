@@ -3,7 +3,7 @@
 
 #include <iostream>
 #include <vector>
-
+#include "../include/cellule.hpp"
 
 class Fichier{
     private:
@@ -24,6 +24,7 @@ class Fichier{
     
     std::string Lire();
     void Ecrire(const std::string nv_text);
-    std::vector<std::vector<int>> convertirMatrice();
+    void convertirMatrice(std::vector<std::vector<Etat*>>& matrice) const;
+    void afficher(const std::vector<std::vector<Etat*>>& matrice);
 };
 #endif
