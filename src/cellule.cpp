@@ -1,6 +1,6 @@
 #include <iostream>
 #include <string>
-#include "include/cellule.hpp"
+#include "../include/cellule.hpp"
 
 bool Vivant::estVivant() const{return true;}
 bool Mort::estVivant() const{return false;}

@@ -89,7 +89,7 @@ classDiagram
 
         +Lire() string
         +Ecrire(string Text) void
-        +ConvertirMatrice() vector~vector~Cellule~~
+        +ConvertirMatrice() vector~vector~int~~
     }
 
     class Mode{
