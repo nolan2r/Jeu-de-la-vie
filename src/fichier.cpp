@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
-#include "fichier.hpp"
+#include <sstream>
+#include "../include/fichier.hpp"
 
 Fichier::Fichier(){
     chemin=" ";
@@ -35,7 +36,7 @@ std::string Fichier::Lire() {
         message += static_cast<char>(c);
     }
     fclose(fichier);
-    contenu=message; 
+    contenu=message;
     return message;
 }
 
@@ -53,11 +54,30 @@ void Fichier::Ecrire(const std::string nv_texte) { // & ou pas ?
         fclose(fichier);
     }
 
-std::vector<std::vector<Cellule>> Fichier::convertirMatrice(){} //A FAIRE
+std::vector<std::vector<int>> Fichier::convertirMatrice(){
+    
+    std::istringstream flux(contenu);
 
-int main(){
-    int taille = 109;
-    Fichier test("test.txt", taille);
-    test.Lire();
-    std::cout << test.getContenu() << std::endl;
+    int lignes = 0;
+    int colonnes = 0;
+
+    if (!(flux >> lignes >> colonnes)) {
+        throw std::runtime_error("Dimensions illisibles");
+    }
+
+    std::vector<std::vector<int>> matrice(lignes, std::vector<int>(colonnes, 0));
+
+    for (int i = 0; i < lignes; i++) {
+        
+        for (int j = 0; j < colonnes; j++) {
+            char c;
+            if (!(flux >> c)) {  
+                throw std::runtime_error("Il manque des cellules");
+            }
+            matrice[i][j] = c -'0' ; 
+        }
+    }
+
+    return matrice;
 }
+

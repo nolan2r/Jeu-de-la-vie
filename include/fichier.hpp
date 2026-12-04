@@ -2,8 +2,8 @@
 #define FICHIER_HPP
 
 #include <iostream>
-#include "grille.hpp"
-#include "cellule.hpp"
+#include <vector>
+
 
 class Fichier{
     private:
@@ -24,6 +24,6 @@ class Fichier{
     
     std::string Lire();
     void Ecrire(const std::string nv_text);
-    std::vector<std::vector<Cellule>> convertirMatrice();
+    std::vector<std::vector<int>> convertirMatrice();
 };
 #endif
