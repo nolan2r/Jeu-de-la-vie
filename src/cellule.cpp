@@ -17,7 +17,7 @@ Mort* Mort::instance() {
 
 Cellule::Cellule() : etat(Mort::instance()) {}
 
-Cellule::Cellule(Etat* nv_etat) {Etat* etat = nv_etat;}
+Cellule::Cellule(Etat* nv_etat) {etat = nv_etat;}
 
 
 Cellule::~Cellule(){}
@@ -29,4 +29,3 @@ void Cellule::setEtat(Etat* nv_etat){
 }
 
 bool Cellule :: estVivante() const {return etat->estVivant();}
-bool Cellule::estVivant(){}
