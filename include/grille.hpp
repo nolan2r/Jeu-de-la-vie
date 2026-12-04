@@ -16,18 +16,18 @@ class Grille{
     Grille();
     Grille(int nv_nb_lignes, int nv_nb_colonnes, std::vector<std::vector<Cellule*>> nv_matrice);
     Grille(const Grille& autre);
-    ~Grille(); //Destructeur
+    ~Grille()=default; //Destructeur
 
     //Getters
     int getNblignes();
     int getNbcolonnes();
-    std::vector<std::vector<Cellule>> getMatrice();
+    std::vector<std::vector<Cellule>>& getMatrice();
     Cellule getCellule( int ligne, int colonne);
 
     //Setters
-    void setNlignes(int nv_ligne);
-    void setNcolonnes(int nv_colonne);
-    void setMatrice(std::vector<std::vector<Cellule>> nv_matrice);
+    void setNblignes(int nv_nb_lignes);
+    void setNbcolonnes(int nv_nb_colonnes);
+    void setMatrice(std::vector<std::vector<Cellule>>& nv_matrice);
     void setEtatCellule(int nv_ligne, int nv_colonne, Etat* nv_etat);
 
     int compterVoisinsVivants(int ligne, int colonne);
