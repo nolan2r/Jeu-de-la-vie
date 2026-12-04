@@ -78,6 +78,7 @@ classDiagram
     class Fichier{
         -chemin : string
         -contenu : string
+        -taille : int
 
         Fichier()
         Fichier(string chemin)

@@ -31,13 +31,13 @@ class Cellule {
     public:
     //Constructeurs
     Cellule();
-    Cellule(Etat* nv_etat);
-    ~Cellule();
+    explicit Cellule(Etat* nv_etat); // pour eviter la creation d'un nouvelle objet lors de l'utilisation d'autre objet 
+    ~Cellule()= default;
 
    
     Etat* getEtat() const; //Getter
     void setEtat(Etat* nv_etat); //Setter
 
-    bool estVivante();
+    bool estVivante() const;
 };
 #endif
