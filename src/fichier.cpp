@@ -1,7 +1,9 @@
 #include <iostream>
 #include <string>
 #include <sstream>
+#include <exception>
 #include "../include/fichier.hpp"
+
 
 Fichier::Fichier(){
     chemin=" ";
@@ -54,8 +56,7 @@ void Fichier::Ecrire(const std::string nv_texte) { // & ou pas ?
         fclose(fichier);
     }
 
-std::vector<std::vector<int>> Fichier::convertirMatrice(){
-    
+void Fichier::convertirMatrice(std::vector<std::vector<Etat*>>& matrice) const {
     std::istringstream flux(contenu);
 
     int lignes = 0;
@@ -65,19 +66,21 @@ std::vector<std::vector<int>> Fichier::convertirMatrice(){
         throw std::runtime_error("Dimensions illisibles");
     }
 
-    std::vector<std::vector<int>> matrice(lignes, std::vector<int>(colonnes, 0));
+    matrice.assign(lignes, std::vector<Etat*>(colonnes, Mort::instance()));
 
     for (int i = 0; i < lignes; i++) {
-        
         for (int j = 0; j < colonnes; j++) {
             char c;
-            if (!(flux >> c)) {  
+            if (!(flux >> c)) {
                 throw std::runtime_error("Il manque des cellules");
             }
-            matrice[i][j] = c -'0' ; 
+            if (c == '1') {
+                matrice[i][j] = Vivant::instance();  
+            } else if (c != '0') {
+                throw std::runtime_error("Caractere invalide dans la grille");
+            }
         }
     }
-
-    return matrice;
 }
+
 
