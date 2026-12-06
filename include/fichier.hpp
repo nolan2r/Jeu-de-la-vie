@@ -17,14 +17,13 @@ class Fichier{
     Fichier(std::string nv_chemin, int nv_taille);
     ~Fichier() = default; //Destructeur
 
-    std::string getChemin(); //Getter
-    std::string getContenu();
-    int getTaille();
+    std::string getChemin() const; //Getter
+    std::string getContenu() const;
+    int getTaille() const;
     void setChemin(std::string nv_chemin); // Setter
     
     std::string Lire();
     void Ecrire(const std::string nv_text);
-    void convertirMatrice(std::vector<std::vector<Etat*>>& matrice) const;
-    void afficher(const std::vector<std::vector<Etat*>>& matrice);
+    std::vector<std::vector<Cellule>> convertirMatrice() const;
 };
 #endif

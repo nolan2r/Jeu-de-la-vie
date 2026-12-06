@@ -2,7 +2,7 @@
 #include <string>
 #include <sstream>
 #include <exception>
-#include "../include/fichier.hpp"
+#include "fichier.hpp"
 
 
 Fichier::Fichier(){
@@ -17,9 +17,9 @@ Fichier::Fichier(std::string nv_chemin, int nv_taille){
     taille= nv_taille;
 }
 
-std::string Fichier:: getChemin(){return chemin;}
-std::string Fichier::getContenu(){return contenu;}
-int Fichier::getTaille(){return taille;}
+std::string Fichier:: getChemin() const {return chemin;}
+std::string Fichier::getContenu() const {return contenu;}
+int Fichier::getTaille() const {return taille;}
 void Fichier::setChemin(std::string nv_chemin){chemin=nv_chemin;}
 
 std::string Fichier::Lire() {
@@ -42,7 +42,7 @@ std::string Fichier::Lire() {
     return message;
 }
 
-void Fichier::Ecrire(const std::string nv_texte) { // & ou pas ?
+void Fichier::Ecrire(const std::string& nv_texte) {
         contenu=nv_texte; 
         FILE* fichier = fopen(chemin.c_str(), "wb");
 
@@ -56,17 +56,17 @@ void Fichier::Ecrire(const std::string nv_texte) { // & ou pas ?
         fclose(fichier);
     }
 
-void Fichier::convertirMatrice(std::vector<std::vector<Etat*>>& matrice) const {
+std::vector<std::vector<Cellule>> Fichier::convertirMatrice() const {
     std::istringstream flux(contenu);
 
     int lignes = 0;
     int colonnes = 0;
 
-    if (!(flux >> lignes >> colonnes)) {
+    if (!(flux >> lignes >> colonnes) || lignes <= 0 || colonnes <= 0) {
         throw std::runtime_error("Dimensions illisibles");
     }
 
-    matrice.assign(lignes, std::vector<Etat*>(colonnes, Mort::instance()));
+    std::vector<std::vector<Cellule>> matrice(lignes, std::vector<Cellule>(colonnes));
 
     for (int i = 0; i < lignes; i++) {
         for (int j = 0; j < colonnes; j++) {
@@ -75,12 +75,11 @@ void Fichier::convertirMatrice(std::vector<std::vector<Etat*>>& matrice) const {
                 throw std::runtime_error("Il manque des cellules");
             }
             if (c == '1') {
-                matrice[i][j] = Vivant::instance();  
+                matrice[i][j].setEtat(Vivant::instance());  
             } else if (c != '0') {
                 throw std::runtime_error("Caractere invalide dans la grille");
             }
         }
     }
+    return matrice;
 }
-
-
