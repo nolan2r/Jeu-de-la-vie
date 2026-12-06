@@ -1,0 +1,119 @@
+#include <filesystem>
+#include <iostream>
+#include <stdexcept>
+#include "../include/mode.hpp"
+#include "../include/fichier.hpp"
+
+Console::Console() {
+    setDossier("sortie");
+}
+
+Console::Console(const std::string& nv_dossierSortie) {
+    setDossier(nv_dossierSortie);
+}
+
+Console::Console(const Console& autre) : dossierSortie(autre.dossierSortie) {}
+
+std::string Console::getDossier() const { return dossierSortie; }
+
+void Console::setDossier(const std::string& nv_dossierSortie) {
+    if (nv_dossierSortie.empty()) {
+        throw std::invalid_argument("Nom de dossier vide");
+    }
+    dossierSortie = nv_dossierSortie;
+    std::filesystem::create_directories(dossierSortie);
+}
+
+void Console::afficher(const Grille& grille, int iteration) {
+    std::string texte = std::to_string(grille.getNblignes()) + " "
+                      + std::to_string(grille.getNbcolonnes()) + "\n";
+
+    for (const std::vector<Cellule>& ligne : grille.getMatrice()) {
+        for (const Cellule& cellule : ligne) {
+            texte += cellule.estVivante() ? "1 " : "0 ";
+        }
+        texte += '\n';
+    }
+
+    std::cout << "Iteration " << iteration << '\n' << texte << std::endl;
+
+    std::string chemin = dossierSortie + "/iteration_" + std::to_string(iteration) + ".txt";
+    Fichier fichier(chemin, static_cast<int>(texte.size()));
+    fichier.Ecrire(texte);
+}
+
+// ---------- Interface ----------
+
+namespace {
+    const int TAILLE_CELLULE = 50;   // en pixels
+}
+
+Interface::Interface() : delaisMs(200) {}
+
+Interface::Interface(int nv_delaisMs) {
+    setDelai(nv_delaisMs);
+}
+
+// une fenetre SFML ne se copie pas : on copie seulement le delai
+Interface::Interface(const Interface& autre) : delaisMs(autre.delaisMs) {}
+
+int Interface::getDelai() const { return delaisMs; }
+
+void Interface::setDelai(int nv_delaisMs) {
+    if (nv_delaisMs < 0) {
+        throw std::invalid_argument("Delai invalide");
+    }
+    delaisMs = nv_delaisMs;
+}
+
+bool Interface::estActif() const { return fenetre.isOpen(); }
+
+// la fenetre reste affichee jusqu'a ce que l'utilisateur la ferme
+void Interface::terminer(const Grille& grille, int iteration) {
+    while (fenetre.isOpen()) {
+        afficher(grille, iteration);
+    }
+}
+
+void Interface::afficher(const Grille& grille, int iteration) {
+    if (iteration == 0 && !fenetre.isOpen()) {
+        fenetre.create(sf::VideoMode(grille.getNbcolonnes() * TAILLE_CELLULE,
+                                     grille.getNblignes() * TAILLE_CELLULE),
+                       "Jeu de la vie");
+    }
+
+    sf::Event evenement;
+    while (fenetre.pollEvent(evenement)) {
+        if (evenement.type == sf::Event::Closed) {
+            fenetre.close();
+        }
+        if (evenement.type == sf::Event::KeyPressed) {
+            if (evenement.key.code == sf::Keyboard::Up && delaisMs >= 50) {
+                delaisMs -= 50;                 // plus rapide
+            }
+            if (evenement.key.code == sf::Keyboard::Down) {
+                delaisMs += 50;                 // plus lent
+            }
+        }
+    }
+    if (!fenetre.isOpen()) {
+        return;
+    }
+
+    fenetre.setTitle("Jeu de la vie - iteration " + std::to_string(iteration));
+    fenetre.clear(sf::Color::Black);
+
+    sf::RectangleShape carre(sf::Vector2f(TAILLE_CELLULE - 1, TAILLE_CELLULE - 1));
+
+    for (int i = 0; i < grille.getNblignes(); i++) {
+        for (int j = 0; j < grille.getNbcolonnes(); j++) {
+            bool vivante = grille.getCellule(i, j).estVivante();
+            carre.setFillColor(vivante ? sf::Color::White : sf::Color::Black);
+            carre.setPosition(j * TAILLE_CELLULE, i * TAILLE_CELLULE);
+            fenetre.draw(carre);
+        }
+    }
+
+    fenetre.display();
+    sf::sleep(sf::milliseconds(delaisMs));
+}
