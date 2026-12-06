@@ -4,6 +4,7 @@
 #include "../include/mode.hpp"
 #include "../include/fichier.hpp"
 
+//Console
 Console::Console() {
     setDossier("sortie");
 }
@@ -42,20 +43,15 @@ void Console::afficher(const Grille& grille, int iteration) {
     fichier.Ecrire(texte);
 }
 
-// ---------- Interface ----------
-
-namespace {
-    const int TAILLE_CELLULE = 50;   // en pixels
-}
-
-Interface::Interface() : delaisMs(200) {}
+// Interface
+Interface::Interface() { delaisMs = 200; }
 
 Interface::Interface(int nv_delaisMs) {
     setDelai(nv_delaisMs);
 }
 
 // une fenetre SFML ne se copie pas : on copie seulement le delai
-Interface::Interface(const Interface& autre) : delaisMs(autre.delaisMs) {}
+Interface::Interface(const Interface& autre) { setDelai(autre.delaisMs);}
 
 int Interface::getDelai() const { return delaisMs; }
 
