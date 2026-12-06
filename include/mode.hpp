@@ -32,7 +32,7 @@ class Interface : public Mode {
     sf::RenderWindow fenetre;
     // static (un veleur pour tt objet) 
     // constexpr (défini à la compilation et pas changable)
-    static constexpr int TAILLE_CELLULE = 50; 
+    static constexpr int TAILLE_CELLULE = 25; 
 
     public:
     Interface();

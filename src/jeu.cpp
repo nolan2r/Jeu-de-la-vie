@@ -1,56 +1,35 @@
-#include "jeu.hpp"
-#include "grille.hpp"
-#include "mode.hpp"
-#include "regle.hpp"
+#include <stdexcept>
+#include "../include/jeu.hpp"
 
-Jeu::Jeu(){
-    grille = nullptr;
-    regle = nullptr;
-    mode = nullptr;
-    nb_iteration = 0;
-}
-
-Jeu::Jeu(Grille* nv_grille, Regle* nv_regle, Mode *nv_mode, int nv_nb_iteration){
-    setGrille(nv_grille);
-    Regle::setRegle(nv_regle);
-    Mode::setMode(nv_mode);
+Jeu::Jeu(const Grille& nv_grille, const Regle& nv_regle, Mode& nv_mode, int nv_nb_iteration)
+    : grille(nv_grille), regle(nv_regle), mode(nv_mode), nb_iteration(0) {
     setNbiteration(nv_nb_iteration);
 }
 
+const Grille& Jeu::getGrille() const { return grille; }
+int Jeu::getNbiteration() const { return nb_iteration; }
+void Jeu::setGrille(const Grille& nv_grille) { grille = nv_grille; }
 
-Jeu::Jeu(const Jeu& autre){
-    this->grille = getGrille();
-    this->regle = Regle::getRegle();
-    this->nv_mode = Mode::getMode();
-    this->nv_nb_iteration = getNbiteration();
-}
-
-Jeu::~Jeu(){
-    delete grille;
-    delete regle;
-    delete mode;
-}
-
-
-const Grille& Jeu::getGrille() const {
-    return *grille;
-}
-
-const int Jeu::getNbiteration() const {
-    return nb_iteration;
-}
-
-        
-void Jeu::setGrille(Grille* nv_grille){
-    grille = nv_grille;
-}
-
-void Jeu:: setNbiteration(int nv_nb_iteration){
+void Jeu::setNbiteration(int nv_nb_iteration) {
+    if (nv_nb_iteration < 0) {
+        throw std::invalid_argument("Nombre d'iterations invalide");
+    }
     nb_iteration = nv_nb_iteration;
 }
 
-void Jeu::debut(){}
+void Jeu::executer() {
+    int iteration = 0;
+    mode.afficher(grille, iteration);
 
-void Jeu::milieu(){}
+    while (iteration < nb_iteration && mode.estActif()) {
+        Grille suivante = grille.calculerSuivante(regle);
+        if (grille.comparaison(suivante)) {
+            break;
+        }
+        grille = suivante;
+        iteration++;
+        mode.afficher(grille, iteration);
+    }
 
-void Jeu::fin(){}
+    mode.terminer(grille, iteration);
+}

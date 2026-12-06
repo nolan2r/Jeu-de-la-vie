@@ -30,17 +30,18 @@ void Console::afficher(const Grille& grille, int iteration) {
                       + std::to_string(grille.getNbcolonnes()) + "\n";
 
     for (const std::vector<Cellule>& ligne : grille.getMatrice()) {
-        for (const Cellule& cellule : ligne) {
-            texte += cellule.estVivante() ? "1 " : "0 ";
-        }
-        texte += '\n';
+        for (size_t j = 0; j < ligne.size(); j++) {
+                if (j > 0) texte += ' ';
+                texte += ligne[j].estVivante() ? '1' : '0';
+            }
+            texte += '\n';
     }
 
     std::cout << "Iteration " << iteration << '\n' << texte << std::endl;
 
     std::string chemin = dossierSortie + "/iteration_" + std::to_string(iteration) + ".txt";
     Fichier fichier(chemin, static_cast<int>(texte.size()));
-    fichier.Ecrire(texte);
+    fichier.ecrire(texte);
 }
 
 // Interface
