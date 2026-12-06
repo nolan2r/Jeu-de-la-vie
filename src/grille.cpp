@@ -10,15 +10,10 @@ Grille::Grille(){
 }
 
 
-Grille::Grille(int nv_nb_lignes, int nv_nb_colonnes, const std::vector<std::vector<Cellule>>& nv_matrice){
+Grille::Grille(const std::vector<std::vector<Cellule>>& nv_matrice){
     setMatrice(nv_matrice);
 }
 
-Grille::Grille(const Grille& autre){
-    this->nb_lignes = autre.getNblignes();
-    this->nb_colonnes = autre.getNbcolonnes();
-    this->matrice = autre.getMatrice();
-}
 
 int Grille::getNblignes() const {
     return nb_lignes;
@@ -27,7 +22,9 @@ int Grille::getNblignes() const {
 int Grille::getNbcolonnes() const {
     return nb_colonnes;
 }
-
+bool Grille::getTorique() const {
+    return torique;
+}
 const std::vector<std::vector<Cellule>>& Grille::getMatrice() const {
     return matrice;
 }
@@ -79,6 +76,10 @@ void Grille::setEtatCellule(int ligne, int colonne, Etat* etat){
     matrice[ligne][colonne].setEtat(etat);
 }
 
+void Grille::setTorique(bool nv_torique){
+    torique=nv_torique;
+}
+
 int Grille::compterVoisinsVivants(int ligne, int colonne) const{
     int compteur = 0;
 
@@ -90,7 +91,11 @@ int Grille::compterVoisinsVivants(int ligne, int colonne) const{
             int i = ligne + decalage_i;
             int j = colonne + decalage_j;
 
-            if(i<0 || i>=nb_lignes || j<0 || j>=nb_colonnes){
+            if (torique) {
+                i = (i + nb_lignes) % nb_lignes;
+                j = (j + nb_colonnes) % nb_colonnes;
+                if (i == ligne && j == colonne) continue;   // grille d'une seule ligne/colonne
+            } else if (i < 0 || i >= nb_lignes || j < 0 || j >= nb_colonnes) {
                 continue;
             }
 
@@ -104,10 +109,11 @@ int Grille::compterVoisinsVivants(int ligne, int colonne) const{
 
 
 Grille Grille::calculerSuivante(const Regle& regle) const {
-    Grille suivante(nb_lignes, nb_colonnes, matrice);
+    Grille suivante= *this;
 
     for (int i = 0; i < nb_lignes; i++) {
         for (int j = 0; j < nb_colonnes; j++) {
+            if (matrice[i][j].estFixe()) continue;
             int voisins = compterVoisinsVivants(i, j);                    
             Etat* nouvelEtat = regle.calculerEtat(matrice[i][j], voisins);
             suivante.setEtatCellule(i, j, nouvelEtat);                    

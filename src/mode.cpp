@@ -32,7 +32,12 @@ void Console::afficher(const Grille& grille, int iteration) {
     for (const std::vector<Cellule>& ligne : grille.getMatrice()) {
         for (size_t j = 0; j < ligne.size(); j++) {
                 if (j > 0) texte += ' ';
-                texte += ligne[j].estVivante() ? '1' : '0';
+                const Cellule& cellule = ligne[j];
+                if (cellule.estFixe()) {
+                    texte += cellule.estVivante() ? '3' : '2';
+                } else {
+                    texte += cellule.estVivante() ? '1' : '0';
+                }
             }
             texte += '\n';
     }
@@ -105,7 +110,13 @@ void Interface::afficher(const Grille& grille, int iteration) {
     for (int i = 0; i < grille.getNblignes(); i++) {
         for (int j = 0; j < grille.getNbcolonnes(); j++) {
             bool vivante = grille.getCellule(i, j).estVivante();
-            carre.setFillColor(vivante ? sf::Color::White : sf::Color::Black);
+            bool fixe = grille.getCellule(i, j).estFixe(); 
+            if (fixe){
+                carre.setFillColor(vivante ? sf::Color(128, 128, 128) : sf::Color::Red);
+            }
+            else{
+                carre.setFillColor(vivante ? sf::Color::White : sf::Color::Black);
+            }
             carre.setPosition(j * TAILLE_CELLULE, i * TAILLE_CELLULE);
             fenetre.draw(carre);
         }

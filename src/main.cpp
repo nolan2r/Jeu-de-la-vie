@@ -28,6 +28,7 @@ int main(int argc, char* argv[]) {
         int choix;
         int iterations;
         int delai = 200;
+        int torique=0;
         cout << "Bienvenue dans le Jeu de la Vie" << endl;
         cout << "Quel mode voulez-vous utiliser ? (Pour choisir taper 1 ou 2)" << endl;
         cout << "1. Mode Console"<< endl;
@@ -50,6 +51,10 @@ int main(int argc, char* argv[]) {
                 throw runtime_error("Saisie invalide pour le delai");
             }                                                                       
         }
+        cout << "Grille torique ? (1 = oui, 0 = non)" << endl;
+        if (!(cin >> torique)) {
+            throw runtime_error("Saisie invalide pour le choix torique");
+        }
         // Lecture du fichier
         const int taille = static_cast<int>(filesystem::file_size(chemin));
         Fichier fichier(chemin, taille);
@@ -57,7 +62,7 @@ int main(int argc, char* argv[]) {
 
         Grille grille;
         grille.setMatrice(fichier.convertirMatrice());
-
+        grille.setTorique(torique == 1);
         unique_ptr<Mode> mode;
         if (choix == 1) {
             const std::string dossier = std::filesystem::path(chemin).stem().string() + "_out";

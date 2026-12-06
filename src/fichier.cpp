@@ -78,6 +78,10 @@ std::vector<std::vector<Cellule>> Fichier::convertirMatrice() const {
             }
             if (c == '1') {
                 matrice[i][j].setEtat(Vivant::instance());
+            } else if (c=='2'){
+                matrice[i][j].setEtat(ObstacleMort::instance());
+            } else if (c=='3'){
+                matrice[i][j].setEtat(ObstacleVivant::instance());
             } else if (c != '0') {
                 throw std::runtime_error("Caractere invalide dans la grille");
             }
