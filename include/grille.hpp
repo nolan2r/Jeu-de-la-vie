@@ -31,6 +31,6 @@ class Grille{
 
     int compterVoisinsVivants(int ligne, int colonne) const;
     Grille calculerSuivante(const Regle& regle) const;
-    bool Comparaison(const Grille& autre) const;
+    bool comparaison(const Grille& autre) const;
 };
 #endif

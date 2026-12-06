@@ -1,9 +1,9 @@
 #ifndef FICHIER_HPP
 #define FICHIER_HPP
 
-#include <iostream>
+#include <string>
 #include <vector>
-#include "../include/cellule.hpp"
+#include "cellule.hpp"
 
 class Fichier{
     private:
@@ -17,14 +17,13 @@ class Fichier{
     Fichier(std::string nv_chemin, int nv_taille);
     ~Fichier() = default; //Destructeur
 
-    std::string getChemin(); //Getter
-    std::string getContenu();
-    int getTaille();
+    std::string getChemin() const; //Getters
+    std::string getContenu() const;
+    int getTaille() const;
     void setChemin(std::string nv_chemin); // Setter
-    
-    std::string Lire();
-    void Ecrire(const std::string nv_text);
-    void convertirMatrice(std::vector<std::vector<Etat*>>& matrice) const;
-    void afficher(const std::vector<std::vector<Etat*>>& matrice);
+
+    std::string lire();
+    void ecrire(const std::string& nv_texte);
+    std::vector<std::vector<Cellule>> convertirMatrice() const;
 };
 #endif

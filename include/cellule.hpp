@@ -4,7 +4,7 @@
 class Etat{
     //Abstract
     public:
-        ~Etat()= default;   
+        virtual ~Etat()= default;   
         virtual bool estVivant() const =0;
 };
 

@@ -1,55 +1,80 @@
-#include <SFML/Graphics.hpp>
+#include <exception>
+#include <filesystem>
+#include <iostream>
+#include <memory>
+#include <string>
 #include <vector>
-#include <ctime>
-#include <cstdlib>
+#include <stdexcept>
 
-const int cellSize = 10;
-const int gridWidth = 80;
-const int gridHeight = 80;
+#include "../include/fichier.hpp"
+#include "../include/grille.hpp"
+#include "../include/jeu.hpp"
+#include "../include/mode.hpp"
+#include "../include/regle.hpp"
+#include "../include/tests.hpp"
+using namespace std;
 
-std::vector<std::vector<int>> grid(gridWidth, std::vector<int>(gridHeight));
-
-void initializeGrid() {
-    std::srand(std::time(0));
-    for (int x = 0; x < gridWidth; ++x) {
-        for (int y = 0; y < gridHeight; ++y) {
-            grid[x][y] = std::rand() % 2;  // Randomly initialize cells as alive or dead
-        }
+int main(int argc, char* argv[]) {
+    if (argc == 2 && string(argv[1]) == "-test") {
+        return lancerTests() ? 0 : 1;
     }
-}
-
-void renderGrid(sf::RenderWindow &window) {
-    int x, y;
-    
-    window.clear();
-    sf::RectangleShape cell(sf::Vector2f(cellSize - 1.0f, cellSize - 1.0f));
-    for (x = 0; x < gridWidth; ++x) {
-        for (y = 0; y < gridHeight; ++y) {
-            if (grid[x][y] == 1) {
-                cell.setPosition(x * cellSize, y * cellSize);
-                window.draw(cell);
-            }
-        }
+    if (argc != 1) {
+        cerr << "Usage : " << argv[0] << "          (mode interactif)\n"
+             << "        " << argv[0] << " -test    (lancer les tests)\n";
+        return 1;
     }
-    window.display();
-}
+    try {
+        string chemin;
+        int choix;
+        int iterations;
+        int delai = 200;
+        cout << "Bienvenue dans le Jeu de la Vie" << endl;
+        cout << "Quel mode voulez-vous utiliser ? (Pour choisir taper 1 ou 2)" << endl;
+        cout << "1. Mode Console"<< endl;
+        cout << "2. Mode Interface"<< endl;
+        //cin >> choix;
+        if (!(cin >> choix)) {
+            throw runtime_error("Saisie invalide pour le mode");
+        }
+        cout << "Entrez le chemin vers le fichier initial (qui contient la dimention et une suite de nombre binaire représentant la grille initiale)" << endl;
+        cin >> chemin;
+        cout << "Combien d'iterations vous voulez ? " << endl;
+        //cin >> iterations;
+        if (!(cin >> iterations)) {
+            throw runtime_error("Saisie invalide pour le nombre d'iterations");
+        }
+        if (choix == 2){
+            cout << "Combien de delai voulez-vous entre 2 affichages ?" << endl;
+            //cin >> delai;
+            if (!(cin >> delai)) {
+                throw runtime_error("Saisie invalide pour le delai");
+            }                                                                       
+        }
+        // Lecture du fichier
+        const int taille = static_cast<int>(filesystem::file_size(chemin));
+        Fichier fichier(chemin, taille);
+        fichier.lire();
 
-int main() {
-    sf::RenderWindow window(sf::VideoMode(gridWidth * cellSize, gridHeight * cellSize), "Game of Life");
-    
-    initializeGrid();
+        Grille grille;
+        grille.setMatrice(fichier.convertirMatrice());
 
-    while (window.isOpen()) {
-        sf::Event event;
-        while (window.pollEvent(event)) {
-            if (event.type == sf::Event::Closed)
-                window.close();
+        unique_ptr<Mode> mode;
+        if (choix == 1) {
+            const std::string dossier = std::filesystem::path(chemin).stem().string() + "_out";
+            mode = std::make_unique<Console>(dossier);
+        } else if (choix == 2) {
+            mode = make_unique<Interface>(delai);
+        } else {
+            cerr << "Mode inconnu : " << choix << '\n';
+            return 1;
         }
 
-        renderGrid(window);
-
-        sf::sleep(sf::milliseconds(100));
+        Conway regle;
+        Jeu jeu(grille, regle, *mode, iterations);
+        jeu.executer();
+    } catch (const exception& e) {
+        cerr << "Erreur : " << e.what() << '\n';
+        return 1;
     }
-
     return 0;
 }

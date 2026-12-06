@@ -33,6 +33,12 @@ const std::vector<std::vector<Cellule>>& Grille::getMatrice() const {
 }
 
 Cellule Grille::getCellule(int ligne, int colonne) const {
+    if (ligne < 0 || ligne >= nb_lignes){
+        throw std::invalid_argument("Cette ligne dépasse la taille de la grille");
+    }
+    else if (colonne < 0 || colonne >= nb_colonnes){
+        throw std::invalid_argument("Cette colonne dépasse la taille de la grille");
+    }
     return matrice[ligne][colonne];
 }
 
@@ -110,7 +116,7 @@ Grille Grille::calculerSuivante(const Regle& regle) const {
     return suivante;
 }
 
-bool Grille::Comparaison(const Grille& autre) const {
+bool Grille::comparaison(const Grille& autre) const {
     if (nb_lignes != autre.nb_lignes || nb_colonnes != autre.nb_colonnes) {
         return false;
     }

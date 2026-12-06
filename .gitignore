@@ -2,3 +2,6 @@
 *.out
 *.o
 *.obj
+jeu
+*_out/
+build/

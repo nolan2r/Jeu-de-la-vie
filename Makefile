@@ -1,16 +1,18 @@
-all: main
+CXX      = g++
+CXXFLAGS = -std=c++17 -Wall -Wextra
+LDFLAGS  = -lsfml-graphics -lsfml-window -lsfml-system
 
-CXX = clang++
-override CXXFLAGS += -lsfml-graphics -lsfml-window -lsfml-audio -lsfml-network -lsfml-system -g -Wmost -Werror 
+SRC = $(wildcard src/*.cpp)
+OBJ = $(SRC:src/%.cpp=build/%.o)
 
-SRCS = $(shell find . -name '.ccls-cache' -type d -prune -o -type f -name '*.cpp' -print | sed -e 's/ /\\ /g')
-HEADERS = $(shell find . -name '.ccls-cache' -type d -prune -o -type f -name '*.h' -print)
+jeu: $(OBJ)
+	$(CXX) $(OBJ) -o jeu $(LDFLAGS)
 
-main: $(SRCS) $(HEADERS)
-	$(CXX) $(CXXFLAGS) $(SRCS) -o "$@"
-
-main-debug: $(SRCS) $(HEADERS)
-	$(CXX) $(CXXFLAGS) -U_FORTIFY_SOURCE -O0 $(SRCS) -o "$@"
+build/%.o: src/%.cpp $(wildcard include/*.hpp)
+	mkdir -p build
+	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
-	rm -f main main-debug
+	rm -rf build jeu
+
+.PHONY: clean

@@ -1,9 +1,8 @@
 #include <iostream>
 #include <string>
 #include <sstream>
-#include <exception>
+#include <stdexcept>
 #include "../include/fichier.hpp"
-
 
 Fichier::Fichier(){
     chemin=" ";
@@ -17,19 +16,19 @@ Fichier::Fichier(std::string nv_chemin, int nv_taille){
     taille= nv_taille;
 }
 
-std::string Fichier:: getChemin(){return chemin;}
-std::string Fichier::getContenu(){return contenu;}
-int Fichier::getTaille(){return taille;}
+std::string Fichier::getChemin() const {return chemin;}
+std::string Fichier::getContenu() const {return contenu;}
+int Fichier::getTaille() const {return taille;}
 void Fichier::setChemin(std::string nv_chemin){chemin=nv_chemin;}
 
-std::string Fichier::Lire() {
+std::string Fichier::lire() {
     FILE* fichier = fopen(chemin.c_str(), "rb");
     if (fichier == nullptr) {
         throw std::runtime_error("Impossible d'ouvrir : " + chemin);
     }
     fseek(fichier, 0, SEEK_SET);
     std::string message = "";
-    
+
     for (int i = 0; i < taille; i++) {
         int c = fgetc(fichier);
         if (c == EOF) {
@@ -42,21 +41,21 @@ std::string Fichier::Lire() {
     return message;
 }
 
-void Fichier::Ecrire(const std::string nv_texte) { // & ou pas ?
-        contenu=nv_texte; 
-        FILE* fichier = fopen(chemin.c_str(), "wb");
+void Fichier::ecrire(const std::string& nv_texte) {
+    contenu=nv_texte;
+    FILE* fichier = fopen(chemin.c_str(), "wb");
 
-        if (fichier == nullptr) {
-            throw std::runtime_error("Impossible d'ouvrir : " + chemin);
-        }
-
-        for (int i = 0; i < taille && i < static_cast<int>(nv_texte.size()); i++) {
-            fprintf(fichier, "%c", nv_texte[i]);
-        }
-        fclose(fichier);
+    if (fichier == nullptr) {
+        throw std::runtime_error("Impossible d'ouvrir : " + chemin);
     }
 
-void Fichier::convertirMatrice(std::vector<std::vector<Etat*>>& matrice) const {
+    for (int i = 0; i < taille && i < static_cast<int>(nv_texte.size()); i++) {
+        fprintf(fichier, "%c", nv_texte[i]);
+    }
+    fclose(fichier);
+}
+
+std::vector<std::vector<Cellule>> Fichier::convertirMatrice() const {
     std::istringstream flux(contenu);
 
     int lignes = 0;
@@ -65,8 +64,11 @@ void Fichier::convertirMatrice(std::vector<std::vector<Etat*>>& matrice) const {
     if (!(flux >> lignes >> colonnes)) {
         throw std::runtime_error("Dimensions illisibles");
     }
+    if (lignes <= 0 || colonnes <= 0) {
+        throw std::runtime_error("Dimensions invalides : doivent etre positives");
+    }
 
-    matrice.assign(lignes, std::vector<Etat*>(colonnes, Mort::instance()));
+    std::vector<std::vector<Cellule>> matrice(lignes, std::vector<Cellule>(colonnes));
 
     for (int i = 0; i < lignes; i++) {
         for (int j = 0; j < colonnes; j++) {
@@ -75,12 +77,16 @@ void Fichier::convertirMatrice(std::vector<std::vector<Etat*>>& matrice) const {
                 throw std::runtime_error("Il manque des cellules");
             }
             if (c == '1') {
-                matrice[i][j] = Vivant::instance();  
+                matrice[i][j].setEtat(Vivant::instance());
             } else if (c != '0') {
                 throw std::runtime_error("Caractere invalide dans la grille");
             }
         }
     }
+
+    char reste;
+    if (flux >> reste) {
+        throw std::runtime_error("Trop de donnees dans le fichier");
+    }
+    return matrice;
 }
-
-
