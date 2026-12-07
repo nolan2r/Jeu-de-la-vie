@@ -30,7 +30,37 @@ make            # compile le projet
 ./jeu -test     # lance les tests unitaires
 make clean      # supprime build/ et l'exécutable
 ```
+### Exemple : tester le mode interface
 
+Le dépôt contient un fichier `test.txt` : une grille de 25x25 avec un motif de départ et des obstacles. Pour voir le jeu en action :
+
+```bash
+make
+./jeu
+```
+
+Puis répondre aux questions du programme avec les valeurs suivantes :
+
+| Question | Réponse |
+|---|---|
+| Mode | `2` (Mode Interface) |
+| Chemin du fichier | `test.txt` |
+| Nombre d'itérations | `500` |
+| Délai entre 2 affichages (ms) | `150` |
+| Grille torique ? | `1` (oui) |
+
+**Ce que tu peux observer :**
+
+- Le petit motif au centre évolue de génération en génération selon les règles de Conway.
+- Les cases **rouges** sont des obstacles morts : ils ne changent jamais et ne comptent jamais comme voisins vivants.
+- Les cases **grises** sont des obstacles vivants : ils ne changent jamais mais comptent comme voisins vivants, ce qui influence les cellules autour d'eux.
+- Avec la **grille torique**, une cellule qui sort par un bord réapparaît du côté opposé : le motif peut donc traverser la grille et revenir, au lieu de s'arrêter au bord.
+- Le titre de la fenêtre indique le numéro de l'itération en cours.
+- Les flèches **↑** et **↓** permettent d'accélérer ou de ralentir la simulation.
+
+La simulation s'arrête après 500 itérations, ou plus tôt si la grille ne change plus. La fenêtre reste ouverte jusqu'à ce que tu la fermes.
+
+Tu peux ensuite essayer d'autres combinaisons (sans torique, plus ou moins d'itérations, ton propre fichier) pour comparer le comportement.
 # Diagramme de classe
 
 ```mermaid
