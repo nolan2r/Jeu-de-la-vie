@@ -79,8 +79,8 @@ void Interface::terminer(const Grille& grille, int iteration) {
 
 void Interface::afficher(const Grille& grille, int iteration) {
     if (iteration == 0 && !fenetre.isOpen()) {
-        fenetre.create(sf::VideoMode(grille.getNbcolonnes() * TAILLE_CELLULE,
-                                     grille.getNblignes() * TAILLE_CELLULE),
+        fenetre.create(sf::VideoMode(grille.getNbcolonnes() * TAILLE_CELLULE+1,
+                                     grille.getNblignes() * TAILLE_CELLULE+1),
                        "Jeu de la vie");
     }
 
@@ -103,8 +103,8 @@ void Interface::afficher(const Grille& grille, int iteration) {
     }
 
     fenetre.setTitle("Jeu de la vie - iteration " + std::to_string(iteration));
-    fenetre.clear(sf::Color::White);
-
+    //fenetre.clear(sf::Color::White);
+    fenetre.clear(sf::Color(190, 190, 190));
     sf::RectangleShape carre(sf::Vector2f(TAILLE_CELLULE - 1, TAILLE_CELLULE - 1));
 
     for (int i = 0; i < grille.getNblignes(); i++) {
@@ -117,7 +117,7 @@ void Interface::afficher(const Grille& grille, int iteration) {
             else{
                 carre.setFillColor(vivante ? sf::Color::Black : sf::Color::White);
             }
-            carre.setPosition(j * TAILLE_CELLULE, i * TAILLE_CELLULE);
+            carre.setPosition(j * TAILLE_CELLULE +1, i * TAILLE_CELLULE+1);
             fenetre.draw(carre);
         }
     }
