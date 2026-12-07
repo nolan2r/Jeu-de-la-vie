@@ -1,4 +1,35 @@
-# Jeu_De_La_Vie
+```
+                    ░█████                                 ░██               ░██                          ░██           
+                      ░██                                  ░██               ░██                                        
+                      ░██   ░███████  ░██    ░██     ░████████  ░███████     ░██  ░██████      ░██    ░██ ░██ ░███████  
+                      ░██  ░██    ░██ ░██    ░██    ░██    ░██ ░██    ░██    ░██       ░██     ░██    ░██ ░██░██    ░██ 
+                ░██   ░██  ░█████████ ░██    ░██    ░██    ░██ ░█████████    ░██  ░███████      ░██  ░██  ░██░█████████ 
+                ░██   ░██  ░██        ░██   ░███    ░██   ░███ ░██           ░██ ░██   ░██       ░██░██   ░██░██        
+                 ░██████    ░███████   ░█████░██     ░█████░██  ░███████     ░██  ░█████░██       ░███    ░██ ░███████  
+```
+
+## Présentation
+
+Ce projet est une implémentation en C++ du **jeu de la vie** de John Conway, réalisée dans le cadre du projet de POO. Le programme lit un fichier décrivant la taille de la grille et l'état initial des cellules, puis fait évoluer la population selon les règles de Conway : une cellule morte avec exactement trois voisines vivantes devient vivante, et une cellule vivante avec deux ou trois voisines vivantes le reste, sinon elle meurt.
+
+Deux modes de fonctionnement sont disponibles :
+
+- **Mode console** : chaque itération est affichée et écrite dans un fichier du dossier `<nom_du_fichier_dentree>_out`.
+- **Mode interface** : la grille est affichée avec SFML, et le délai entre deux itérations se règle avec les flèches haut et bas.
+
+La simulation s'arrête lorsque le nombre d'itérations demandé est atteint ou lorsque la grille ne change plus.
+
+
+**Extensions réalisées :** grille torique et cellules obstacles (`2` = obstacle mort, `3` = obstacle vivant dans le fichier d'entrée).
+
+### Utilisation
+
+```bash
+make            # compile le projet
+./jeu           # lance le programme (mode interactif)
+./jeu -test     # lance les tests unitaires
+make clean      # supprime build/ et l'exécutable
+```
 
 # Diagramme de classe
 
@@ -8,28 +39,28 @@ classDiagram
     class Jeu{
         -grille : Grille
         -regle : Regle&
-        -mode : Mode&;
+        -mode : Mode&
         -nb_iteration : int
-        
-        Jeu(Grille& grille,Regle& regle,Mode& mode, int nv_nb_iteration)
 
-        getGrille() : Grille&
-        getNbiteration() : int
+        Jeu(const Grille& nv_grille, const Regle& nv_regle, Mode& nv_mode, int nv_nb_iteration)
 
-        setGrille(Grille nv_grille) : void
-        setNbiteration(int nb_interation) : void
+        +getGrille() : Grille&
+        +getNbiteration() : int
 
-        void executer()
+        +setGrille(const Grille& nv_grille) : void
+        +setNbiteration(int nv_nb_iteration) : void
+
+        +executer() : void
     }
 
     class Grille{
         -nb_lignes : int
-        -nb_colonnes : int 
+        -nb_colonnes : int
         -matrice : vector~vector~Cellule~~
         -torique : bool
 
         Grille()
-        Grille(vector~vector~Cellule~~ nv_matrice)
+        Grille(const vector~vector~Cellule~~& nv_matrice)
         ~Grille()
 
         +getNblignes() : int
@@ -37,59 +68,62 @@ classDiagram
         +getTorique() : bool
         +getMatrice() : vector~vector~Cellule~~&
         +getCellule(int ligne, int colonne) : Cellule
-        
+
         +setNblignes(int nv_nb_lignes) : void
         +setNbcolonnes(int nv_nb_colonnes) : void
-        +setMatrice(vector~vector~Cellule~~& nv_matrice) : void
+        +setMatrice(const vector~vector~Cellule~~& nv_matrice) : void
         +setEtatCellule(int ligne, int colonne, Etat* etat) : void
         +setTorique(bool nv_torique) : void
 
         +compterVoisinsVivants(int ligne, int colonne) : int
-        +calculerSuivante(Regle& regle) : Grille
-        +comparaison(Grille& autre) bool
+        +calculerSuivante(const Regle& regle) : Grille
+        +comparaison(const Grille& autre) : bool
     }
 
     class Cellule{
-        -etat : Etat* 
-        Cellule
+        -etat : Etat*
+
+        Cellule()
         Cellule(Etat* nv_etat)
         ~Cellule()
+
         +getEtat() : Etat*
         +setEtat(Etat* nv_etat) : void
         +estVivante() : bool
         +estFixe() : bool
     }
 
-    class Vivant {
-        +estVivant() : bool
-        +instance() : Vivant*
-        -Vivant()
-    }
-
-    class Mort {
-        +estVivant() : bool
-        +instance() : Mort*
-        -Mort()
-    }
-
-    class ObstacleVivant {
-        +estVivant() : bool
-        +instance() : ObstacleVivant*
-        +estFixe() : bool
-        -ObstacleVivant()
-    } 
-
-    class ObstacleMort {
-        +estVivant() : bool
-        +instance() : ObstacleMort*
-        +estFixe() : bool
-        -ObstacleMort()
-    } 
     class Etat{
         <<Abstract>>
         ~Etat() virtual
-        +estVivant() : bool=0
+        +estVivant()* : bool
         +estFixe() : bool
+    }
+
+    class Vivant{
+        -Vivant()
+        +estVivant() : bool
+        +instance()$ : Vivant*
+    }
+
+    class Mort{
+        -Mort()
+        +estVivant() : bool
+        +instance()$ : Mort*
+    }
+
+    class ObstacleVivant{
+        -ObstacleVivant()
+        +estVivant() : bool
+        +estFixe() : bool
+        +instance()$ : ObstacleVivant*
+    }
+
+    class ObstacleMort{
+        -ObstacleMort()
+        +estVivant() : bool
+        +estFixe() : bool
+        +instance()$ : ObstacleMort*
     }
 
     class Fichier{
@@ -104,78 +138,81 @@ classDiagram
         +getChemin() : string
         +getContenu() : string
         +getTaille() : int
-        +setChemin(string _chemin) : void
+        +setChemin(string nv_chemin) : void
 
         +lire() : string
-        +ecrire(string Text) : void
+        +ecrire(const string& nv_texte) : void
         +convertirMatrice() : vector~vector~Cellule~~
     }
 
     class Mode{
-        ~Mode()
-        +afficher(const Grille& grille, int iteration) : void
+        <<Abstract>>
+        ~Mode() virtual
+        +afficher(const Grille& grille, int iteration)* : void
         +estActif() : bool
-        +terminer(Grille&, int) : void
+        +terminer(const Grille& grille, int iteration) : void
     }
 
     class Console{
         -dossierSortie : string
+
         Console()
-        Console(string nv_dossierSortie)
+        Console(const string& nv_dossierSortie)
         Console(const Console& autre)
 
         +getDossier() : string
-        +setDossier(string& nv_dossierSortie) : void
-        +afficher(Grille& grille, int iteration) : void
+        +setDossier(const string& nv_dossierSortie) : void
+        +afficher(const Grille& grille, int iteration) : void
     }
 
     class Interface{
         -delaisMs : int
-        fenetre : RenderWindow
+        -fenetre : sf::RenderWindow
         -TAILLE_CELLULE$ : int
 
         Interface()
         Interface(int nv_delaisMs)
-        Interface(Interface& autre)
+        Interface(const Interface& autre)
+
         +getDelai() : int
-        +setDelai(int nv_delaiMs) : void
-        +afficher(Grille& grille, int iteration) : void
+        +setDelai(int nv_delaisMs) : void
+        +afficher(const Grille& grille, int iteration) : void
         +estActif() : bool
-        +terminer(Grille& grille, int iteration) : void
+        +terminer(const Grille& grille, int iteration) : void
     }
 
     class Regle{
         <<Abstract>>
-        ~Regle()
-        +calculerEtat(Cellule& cellule, int nbVoisins) : Etat*
+        ~Regle() virtual
+        +calculerEtat(const Cellule& cellule, int nbVoisins)* : Etat*
     }
 
     class Conway{
-        +calculerEtat(Cellule& cellule, int nbVoisins) : Etat*
+        +calculerEtat(const Cellule& cellule, int nbVoisins) : Etat*
     }
 
-
-Jeu *--Grille
-Jeu-->Mode
-Jeu-->Regle
-Mode<|--Console
-Mode<|--Interface
+Jeu *-- Grille
+Jeu --> Mode
+Jeu --> Regle
+Mode <|-- Console
+Mode <|-- Interface
 Fichier ..> Cellule
 Console ..> Fichier
-Cellule-->Etat
-Etat<|--Vivant
-Etat<|--Mort
-Etat<|--ObstacleVivant
-Etat<|--ObstacleMort
-Regle<|--Conway
+Cellule --> Etat
+Etat <|-- Vivant
+Etat <|-- Mort
+Etat <|-- ObstacleVivant
+Etat <|-- ObstacleMort
+Regle <|-- Conway
 Grille "1" *-- "n x m" Cellule
 Mode ..> Grille
 Grille ..> Regle
 Regle ..> Etat
 ```
- 
+
+
 # Diagramme de séquence
- 
+
 ```mermaid
 sequenceDiagram
     actor Utilisateur
@@ -183,44 +220,48 @@ sequenceDiagram
     participant Fichier
     participant Grille
     participant Cellule
+    participant Regle as Regle (Conway)
     participant Mode as Mode (Console ou Interface)
     participant Jeu
-    participant Regle as Regle (Conway)
- 
+
     Utilisateur->>Main: lance ./jeu
     Main->>Utilisateur: demande mode, chemin, itérations, délai (mode 2), torique
     Utilisateur-->>Main: saisies
- 
+
     Main->>Fichier: new Fichier(chemin, taille)
     Main->>Fichier: lire()
     Main->>Fichier: convertirMatrice()
     Fichier-->>Main: matrice de Cellule
+    Main->>Grille: new Grille()
     Main->>Grille: setMatrice(matrice)
     Main->>Grille: setTorique(torique)
- 
+
     Main->>Mode: new Console(dossier) ou new Interface(delai)
+    Main->>Regle: new Conway()
     Main->>Jeu: new Jeu(grille, regle, mode, nbIterations)
     Main->>Jeu: executer()
- 
+
     Jeu->>Mode: afficher(grille, 0)
- 
+
     loop tant que iteration inférieure à nbIterations et mode actif
         Jeu->>Mode: estActif()
         Jeu->>Grille: calculerSuivante(regle)
- 
+
+        Note over Grille: crée une copie de la grille, on lit l'originale et on écrit dans la copie
+
         loop pour chaque cellule (ligne, colonne)
             Grille->>Cellule: estFixe()
             opt la cellule n'est pas fixe
                 Grille->>Grille: compterVoisinsVivants(ligne, colonne)
                 Grille->>Regle: calculerEtat(cellule, nbVoisins)
                 Regle-->>Grille: Vivant ou Mort
-                Grille->>Grille: setEtatCellule(ligne, colonne, etat)
+                Grille->>Grille: setEtatCellule(ligne, colonne, etat) sur la copie
             end
         end
- 
+
         Grille-->>Jeu: grille suivante
         Jeu->>Grille: comparaison(grille suivante)
- 
+
         alt la grille a changé
             Jeu->>Jeu: grille = grille suivante, iteration + 1
             Jeu->>Mode: afficher(grille, iteration)
@@ -228,15 +269,16 @@ sequenceDiagram
             Note over Jeu: état stable, sortie de la boucle
         end
     end
- 
+
     Jeu->>Mode: terminer(grille, iteration)
     Jeu-->>Main: fin de l'exécution
     Main-->>Utilisateur: résultats (dossier _out ou fenêtre)
     Note over Main: toute exception levée est attrapée dans main, message d'erreur puis arrêt
 ```
- 
+
+
 # Diagramme d'activité
- 
+
 ```mermaid
 flowchart TD
     A(["Début : ./jeu"]) --> B{"Argument -test ?"}
