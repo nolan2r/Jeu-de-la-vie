@@ -103,7 +103,7 @@ void Interface::afficher(const Grille& grille, int iteration) {
     }
 
     fenetre.setTitle("Jeu de la vie - iteration " + std::to_string(iteration));
-    fenetre.clear(sf::Color::Black);
+    fenetre.clear(sf::Color::White);
 
     sf::RectangleShape carre(sf::Vector2f(TAILLE_CELLULE - 1, TAILLE_CELLULE - 1));
 
@@ -115,7 +115,7 @@ void Interface::afficher(const Grille& grille, int iteration) {
                 carre.setFillColor(vivante ? sf::Color(128, 128, 128) : sf::Color::Red);
             }
             else{
-                carre.setFillColor(vivante ? sf::Color::White : sf::Color::Black);
+                carre.setFillColor(vivante ? sf::Color::Black : sf::Color::White);
             }
             carre.setPosition(j * TAILLE_CELLULE, i * TAILLE_CELLULE);
             fenetre.draw(carre);

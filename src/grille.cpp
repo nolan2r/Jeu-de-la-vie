@@ -129,10 +129,10 @@ bool Grille::comparaison(const Grille& autre) const {
 
     for (int i = 0; i < nb_lignes; i++) {
         for (int j = 0; j < nb_colonnes; j++) {
-            if (matrice[i][j].estVivante() != autre.matrice[i][j].estVivante()) {
-                return false;       
+            if (matrice[i][j].getEtat() != autre.matrice[i][j].getEtat()) {
+                return false;
+            }     
         }
-    }
     }
     return true;
 }
