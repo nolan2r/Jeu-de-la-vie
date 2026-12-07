@@ -33,26 +33,36 @@ int main(int argc, char* argv[]) {
         cout << "Quel mode voulez-vous utiliser ? (Pour choisir taper 1 ou 2)" << endl;
         cout << "1. Mode Console"<< endl;
         cout << "2. Mode Interface"<< endl;
-        //cin >> choix;
-        if (!(cin >> choix)) {
+
+        cin >> choix;
+        if (typeid(choix) != typeid(int)) {
+            throw runtime_error("Saisie invalide pour le mode");
+        }
+        if (choix!=1&&choix!=2) {
             throw runtime_error("Saisie invalide pour le mode");
         }
         cout << "Entrez le chemin vers le fichier initial (qui contient la dimention et une suite de nombre binaire représentant la grille initiale)" << endl;
         cin >> chemin;
         cout << "Combien d'iterations vous voulez ? " << endl;
-        //cin >> iterations;
-        if (!(cin >> iterations)) {
+
+        cin >> iterations;
+        if (iterations<=0) {
             throw runtime_error("Saisie invalide pour le nombre d'iterations");
         }
         if (choix == 2){
             cout << "Combien de delai voulez-vous entre 2 affichages ?" << endl;
-            //cin >> delai;
-            if (!(cin >> delai)) {
+            cin >> delai;
+
+            if (delai<0) {
                 throw runtime_error("Saisie invalide pour le delai");
             }                                                                       
         }
         cout << "Grille torique ? (1 = oui, 0 = non)" << endl;
-        if (!(cin >> torique)) {
+        cin>>torique;
+        if (typeid(torique) != typeid(int)) {
+            throw runtime_error("Saisie invalide pour le choix torique");
+        }
+        if (torique!=1&&torique!=0) {
             throw runtime_error("Saisie invalide pour le choix torique");
         }
         // Lecture du fichier
@@ -69,9 +79,6 @@ int main(int argc, char* argv[]) {
             mode = std::make_unique<Console>(dossier);
         } else if (choix == 2) {
             mode = make_unique<Interface>(delai);
-        } else {
-            cerr << "Mode inconnu : " << choix << '\n';
-            return 1;
         }
 
         Conway regle;
@@ -83,3 +90,4 @@ int main(int argc, char* argv[]) {
     }
     return 0;
 }
+
